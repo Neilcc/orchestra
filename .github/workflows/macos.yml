@@ -1,5 +1,17 @@
 name: Build and smoke-test Orchestra for Mac
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      os:
+        description: macOS runner
+        type: choice
+        default: "26"
+        options: ["26", "15"]
+      arch:
+        description: Processor
+        type: choice
+        default: both
+        options: [both, arm64, x64]
 permissions:
   contents: read
 
@@ -8,16 +20,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { runner: macos-15, arch: arm64 }
-          - { runner: macos-15-intel, arch: x64 }
-    runs-on: ${{ matrix.runner }}
+        arch: ${{ fromJSON(inputs.arch == 'arm64' && '["arm64"]' || inputs.arch == 'x64' && '["x64"]' || '["arm64","x64"]') }}
+    runs-on: macos-${{ inputs.os == '15' && '15' || '26' }}${{ matrix.arch == 'x64' && '-intel' || '' }}
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
       - run: npm ci --prefix packaging --ignore-scripts
@@ -34,7 +44,7 @@ jobs:
           print(log)
           assert "Orchestra smoke OK" in log
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: Orchestra-mac-${{ matrix.arch }}
           path: dist/Orchestra-mac-${{ matrix.arch }}.zip*
