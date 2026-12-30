@@ -1,0 +1,42 @@
+name: Build and smoke-test Orchestra for Mac
+on: workflow_dispatch
+permissions:
+  contents: read
+
+jobs:
+  app:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-15, arch: arm64 }
+          - { runner: macos-15-intel, arch: x64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --prefix packaging --ignore-scripts
+      - run: node packaging/build-mac.mjs ${{ matrix.arch }}
+      - name: Validate the extracted archive and launch its GUI
+        working-directory: dist
+        run: |
+          shasum -a 256 -c Orchestra-mac-${{ matrix.arch }}.zip.sha256
+          ditto -x -k Orchestra-mac-${{ matrix.arch }}.zip .
+          codesign --verify --deep --strict --verbose=2 Orchestra.app
+          python3 - <<'PY'
+          import subprocess
+          log = subprocess.check_output(["Orchestra.app/Contents/MacOS/Orchestra", "--smoke-test"], timeout=90, text=True)
+          print(log)
+          assert "Orchestra smoke OK" in log
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Orchestra-mac-${{ matrix.arch }}
+          path: dist/Orchestra-mac-${{ matrix.arch }}.zip*
+          compression-level: 0
+          if-no-files-found: error
