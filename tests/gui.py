@@ -1,5 +1,6 @@
 """Run against an isolated demo instance, never a user's stored threads."""
 import os
+import socket
 import subprocess
 import tempfile
 import time
@@ -7,13 +8,13 @@ import urllib.request
 from playwright.sync_api import sync_playwright
 
 
-def verify():
+def verify(url):
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path="/usr/bin/chromium")
         page = browser.new_page(viewport={"width": 1280, "height": 800})
         errors = []
         page.on("pageerror", lambda e: errors.append(e))
-        page.goto("http://127.0.0.1:4391")
+        page.goto(url)
         page.wait_for_selector("nav .selected")
         page.fill("textarea", "编写测试")
         page.click("#send")
@@ -52,20 +53,24 @@ def verify():
 
 
 with tempfile.TemporaryDirectory() as home:
-    env = dict(os.environ, PORT="4391", ORCHESTRA_HOME=home, ORCHESTRA_DIR="")
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        port = listener.getsockname()[1]
+    url = f"http://127.0.0.1:{port}"
+    env = dict(os.environ, PORT=str(port), ORCHESTRA_HOME=home, ORCHESTRA_DIR="")
     server = subprocess.Popen(["node", "server.js"], env=env)
     try:
         for _ in range(50):
             time.sleep(0.1)
             assert server.poll() is None
             try:
-                urllib.request.urlopen("http://127.0.0.1:4391").close()
+                urllib.request.urlopen(url).close()
                 break
             except OSError:
                 continue
         else:
             raise RuntimeError("server startup failed")
-        verify()
+        verify(url)
     finally:
         server.terminate()
         server.wait()
