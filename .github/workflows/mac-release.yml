@@ -1,0 +1,58 @@
+name: Publish tested Orchestra Mac packages
+on:
+  workflow_dispatch:
+    inputs:
+      arm_run:
+        description: Successful arm64 build run ID
+        required: true
+        type: string
+      intel_run:
+        description: Successful x64 build run ID
+        required: true
+        type: string
+      check_only:
+        description: Verify only, do not publish
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency: publish-mac
+jobs:
+  wait-for-arm:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Wait for native ARM check; retry only on runner allocation failure
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          ARM_RUN: ${{ inputs.arm_run }}
+        run: bash .github/scripts/wait-for-arm.sh
+  release:
+    needs: wait-for-arm
+    permissions:
+      actions: read
+      contents: write
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify native tests, checksums and release assets
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SHA: ${{ github.sha }}
+          ARM_RUN: ${{ inputs.arm_run }}
+          INTEL_RUN: ${{ inputs.intel_run }}
+          CHECK_ONLY: ${{ inputs.check_only }}
+        run: bash .github/scripts/mac-release.sh
