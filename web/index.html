@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Orchestra · 编程工作台</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <aside>
+      <h2>
+        <i class="logo"><i></i><i></i><i></i><i></i><i></i></i>Orchestra
+      </h2>
+      <button id="new">＋　新对话 <small>Alt N</small></button>
+      <input id="search" placeholder="⌕　搜索对话" aria-label="搜索对话" />
+      <nav></nav>
+      <button id="settings">⚙　模型与预算</button>
+    </aside>
+    <main>
+      <header>
+        <button id="menu">☰</button><strong id="title"></strong>
+        <div id="actions"></div>
+      </header>
+      <section id="scroll"><article></article></section>
+      <footer>
+        <form>
+          <textarea
+            required
+            maxlength="12000"
+            placeholder="描述开发任务，或提出一个问题…"
+            aria-label="任务"
+            rows="2"
+          ></textarea>
+          <div class="bar">
+            <button type="button" id="model"></button><small id="budget"></small
+            ><button id="send" aria-label="发送">↑</button>
+          </div>
+        </form>
+        <div id="notice"></div>
+      </footer>
+    </main>
+    <dialog>
+      <button id="close">×</button>
+      <h2>模型与预算</h2>
+      <p>密钥由服务端环境变量提供。请使用供应商实际开放的模型或接入点 ID。</p>
+      <label><input type="checkbox" id="demo" /> 演示模式（不调用 API）</label
+      >　<label
+        >每轮预算
+        <input type="number" id="limit" min="1000" max="500000" /> tokens</label
+      >
+      <div id="models"></div>
+      <button id="add">＋ 添加模型</button>
+      <p>
+        代码 / 终端档位为 1–5 的策略假设。可选填 SWE-bench Verified 和
+        Terminal-Bench 百分数覆盖对应档位。相对成本越低越优先。
+      </p>
+      <div id="keys"></div>
+      <button class="primary" id="save">保存配置</button><output></output>
+    </dialog>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
