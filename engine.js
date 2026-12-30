@@ -5,28 +5,8 @@ import { obj, str } from "@earendil-works/pi-schema";
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 
-export const defaults = {
-  demo: true,
-  budget: 32000,
-  planner: "gpt-6.2-sol",
-  models: [
-    ["gpt-6.2-sol", "openai", 5, 5, 10],
-    ["deepseek-v4-flash", "deepseek", 3, 2, 1],
-    ["doubao-code", "ark", 4, 3, 2],
-    ["doubao-turbo", "ark", 2, 2, 0.8],
-  ].map(([id, provider, code, terminal, cost], i) => ({
-    id,
-    provider,
-    code,
-    terminal,
-    cost,
-    enabled: true,
-    worker: i !== 0,
-    swe: null,
-    bench: null,
-    source: "",
-  })),
-};
+import { check, route, rank, demoRun } from "./demo.js";
+export { defaults, check, route, rank } from "./demo.js";
 export const providers = {
   openai: ["https://api.openai.com/v1", "OPENAI_API_KEY", "responses"],
   deepseek: ["https://api.deepseek.com", "DEEPSEEK_API_KEY", "chat"],
@@ -37,60 +17,6 @@ export const providers = {
     process.env.ORCHESTRA_API || "chat",
   ],
 };
-export function check(c) {
-  if (
-    typeof c.demo !== "boolean" ||
-    !Number.isInteger(c.budget) ||
-    c.budget < 1000 ||
-    c.budget > 500000
-  )
-    throw Error("预算范围 1000–500000");
-  const ids = new Set();
-  for (const m of c.models) {
-    if (
-      typeof m.id !== "string" ||
-      ["constructor", "__proto__", "prototype"].includes(m.id) ||
-      !/^[\w.:/-]{1,128}$/.test(m.id) ||
-      ids.has(m.id) ||
-      !Object.hasOwn(providers, m.provider) ||
-      ![m.code, m.terminal].every(
-        (x) => Number.isInteger(x) && x >= 1 && x <= 5,
-      ) ||
-      !Number.isFinite(m.cost) ||
-      m.cost < 0 ||
-      ![m.swe, m.bench].every(
-        (x) => x === null || (Number.isFinite(x) && x >= 0 && x <= 100),
-      )
-    )
-      throw Error("请检查模型 ID、档位、评测和成本");
-    ids.add(m.id);
-  }
-  if (!c.models.some((m) => m.enabled && m.id === c.planner))
-    throw Error("请启用主模型");
-  return c;
-}
-export function rank(m, kind) {
-  const score = kind === "code" ? m.swe : m.bench;
-  return score == null
-    ? m[kind]
-    : 1 + [25, 45, 60, 80].filter((x) => score >= x).length;
-}
-export function route(c, t) {
-  if (
-    !["code", "terminal"].includes(t.kind) ||
-    ![1, 2, 3, 4, 5].includes(t.level) ||
-    !t.goal?.trim() ||
-    !t.accept?.trim()
-  )
-    throw Error("规划格式错误");
-  return (
-    c.models
-      .filter((m) => m.enabled && m.worker && rank(m, t.kind) >= t.level)
-      .sort(
-        (a, b) => a.cost - b.cost || rank(b, t.kind) - rank(a, t.kind),
-      )[0] || c.models.find((m) => m.id === c.planner)
-  );
-}
 export function shell(dir, command, signal, readonly = false) {
   const name = "orchestra-" + randomUUID();
   return new Promise((resolve) => {
@@ -297,29 +223,7 @@ export async function run(r, c, history, signal, dir, update) {
   r.log = [];
   r.phase = "规划";
   update();
-  if (c.demo && r.side) {
-    r.answer = "旁聊演示 · 此消息仅保存在旁聊中。";
-    return;
-  }
-  if (c.demo) {
-    const { setTimeout: pause } = await import("node:timers/promises");
-    for (const [goal, kind, level] of [
-      ["梳理需求和边界", "code", 2],
-      ["实现核心逻辑", "code", 4],
-      ["运行回归测试", "terminal", 2],
-    ]) {
-      const t = { goal, kind, level, accept: "示例验收", log: [] };
-      r.tasks.push(t);
-      t.model = route(c, t).id;
-      r.phase = "执行";
-      update();
-      await pause(600, null, { signal });
-      t.result = "模拟完成";
-    }
-    r.answer =
-      "演示完成 · 已按能力和成本分配三个示例步骤。未调用模型或修改文件。";
-    return;
-  }
+  if (c.demo) return demoRun(r, c, history, signal, update);
   if (r.side) {
     r.answer = await session(
       main,

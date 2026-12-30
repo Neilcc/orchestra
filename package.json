@@ -1,6 +1,6 @@
 {
   "name": "orchestra-local",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "engines": {
     "node": ">=22.19"
@@ -13,12 +13,18 @@
     "engine.js",
     "web",
     "RESEARCH.md",
-    "npm-shrinkwrap.json"
+    "npm-shrinkwrap.json",
+    "controller.js",
+    "demo.js"
   ],
   "scripts": {
     "start": "node server.js",
     "test": "node --test",
-    "build": "npm pack"
+    "build": "npm pack",
+    "preview": "ORCHESTRA_PREVIEW=1 node server.js",
+    "export:demo": "node tools/export-demo.mjs",
+    "eval": "node eval/run.js",
+    "eval:live": "node --test eval/live/verify.mjs"
   },
   "dependencies": {
     "@earendil-works/pi-agent-core": "1.12.0",

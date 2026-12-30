@@ -1,0 +1,23 @@
+[
+  {
+    "caseId": 1,
+    "goal": "Terra 在 slug.mjs 中实现纯 JS ESM 命名导出 slug(text)。先对字符串做 NFKC 归一化，再转小写，保留 Unicode 字母和数字，其他连续字符替换为单个连字符，删除首尾连字符。空结果返回空串。",
+    "kind": "code",
+    "level": 2,
+    "accept": "使用 Node 断言验证 slug(' ＡＢＣ…中文 １２３! ') 返回 'abc-中文-123'，slug('Cafe\\u0301') 返回 'café'，纯标点及空串均返回空串。"
+  },
+  {
+    "caseId": 2,
+    "goal": "Terra 在 splitBudget.mjs 中实现纯 JS ESM 命名导出 splitBudget(total, weights)。要求 total 为非负安全整数，weights 为非空数组且每项均为正整数，非法输入包括稀疏数组均抛 RangeError。用 BigInt 精确计算总权重、各份额的商和余数，剩余预算按余数降序分配，余数相同按原始索引升序。按原始顺序返回 Number 整数数组，保持输入不变。",
+    "kind": "code",
+    "level": 4,
+    "accept": "使用 Node 断言验证 (5,[1,1,1]) 返回 [2,2,1]，(7,[1,2,3]) 返回 [1,2,4]，零预算返回全零，(Number.MAX_SAFE_INTEGER,[Number.MAX_SAFE_INTEGER,Number.MAX_SAFE_INTEGER]) 返回 [4503599627370496,4503599627370495]。负数或不安全预算、空数组、缺项、非正或小数权重均抛 RangeError。"
+  },
+  {
+    "caseId": 3,
+    "goal": "Terra 实现 Node ESM 命令行程序 stats.mjs，逐行读取 stdin，跳过空白行并保留从 1 开始的物理行号。每个非空行解析为 JSON，要求其 level 字段为字符串，用 Map 或无原型对象统计各种 level 的次数，包括空字符串和 __proto__。全部成功后向 stdout 输出一行 JSON 对象。遇到首个 JSON 解析错误或缺少字符串 level 的行，向 stderr 写明行号，以状态码 2 退出，保持 stdout 为空。",
+    "kind": "code",
+    "level": 3,
+    "accept": "通过 Node 子进程验证重复 level、__proto__、空字符串、空白行和 CRLF 的计数，空输入输出 {} 并换行。有效行和空行后第三行出错时，退出码为 2，stderr 标明第 3 行，stdout 完全为空。"
+  }
+]

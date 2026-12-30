@@ -139,11 +139,19 @@ function render(changed) {
       el("p", "主模型拆解任务，按难度分配执行模型，并复核结果。"),
     );
     const cards = el("div", null, "cards");
-    for (const [icon, name, desc] of [
-      ["⌘", "理解项目", "梳理项目结构、关键入口和数据流"],
-      ["↗", "实现功能", "设计并实现一个功能，先分析需求和边界："],
-      ["✓", "排查问题", "复现以下问题，定位根因并补充回归测试："],
-    ]) {
+    if (c.demo)
+      hero.lastChild.textContent = "选一个示例，发送后展开步骤查看分配依据。";
+    for (const [icon, name, desc] of c.demo
+      ? [
+          ["↗", "支付幂等", "修复支付回调并发导致的重复扣费，补充回归测试"],
+          ["⌘", "预算分配", "按模型权重分配整数预算，避免精度损失"],
+          ["✓", "灰度发布", "设计服务部署、灰度切流和回滚方案"],
+        ]
+      : [
+          ["⌘", "理解项目", "梳理项目结构、关键入口和数据流"],
+          ["↗", "实现功能", "设计并实现一个功能，先分析需求和边界："],
+          ["✓", "排查问题", "复现以下问题，定位根因并补充回归测试："],
+        ]) {
       const b = button("", () => {
         area.value = desc;
         area.focus();
@@ -154,8 +162,36 @@ function render(changed) {
     hero.append(cards);
     a.append(hero);
   }
-  if (t.side)
+  if (t.side) {
     a.append(el("p", "旁聊 · 主模型直接回答，不使用工具，不回写原对话。"));
+    const source = t.runs
+      .slice(0, t.inherited)
+      .findLast((x) => x.tasks?.length);
+    if (source) {
+      const box = el("div", null, "context");
+      box.append(el("small", "来自主对话的快照"), el("strong", source.prompt));
+      source.tasks.forEach((x, i) =>
+        box.append(el("span", i + 1 + "  " + x.goal + "  ·  " + x.model)),
+      );
+      a.append(box);
+      if (t.inherited === t.runs.length) {
+        const prompts = el("div", null, "quick");
+        for (const q of [
+          "为什么这样分配模型？",
+          "如何验收？",
+          "能节约多少 Token？",
+        ]) {
+          prompts.append(
+            button(q, () => {
+              area.value = q;
+              area.focus();
+            }),
+          );
+        }
+        a.append(prompts);
+      }
+    }
+  }
   t.runs.forEach((r, i) => {
     if (t.side && i < t.inherited) return;
     a.append(el("div", r.prompt, "user"));
@@ -169,16 +205,25 @@ function render(changed) {
       h.append(button("从这里分叉", () => api("fork", { index: i })));
     a.append(h);
     for (const x of r.log || []) a.append(details("$ " + x.command, x.result));
+    if (r.tasks?.length) {
+      const line = el("div", null, "progress");
+      line.append(
+        el("strong", "任务拆解"),
+        el(
+          "small",
+          r.tasks.filter((x) => x.result && !x.active).length +
+            " / " +
+            r.tasks.length +
+            " 步完成",
+        ),
+      );
+      a.append(line);
+    }
     for (const task of r.tasks || []) {
       const d = details(
-        (task.result && !task.active ? "✓ " : "○ ") +
-          task.goal +
-          "  ·  " +
-          task.model +
-          "  /  L" +
-          task.level,
+        "",
         [
-          task.kind,
+          task.kind === "code" ? "代码任务" : "终端任务",
           task.reason,
           "验收：" + task.accept,
           task.feedback,
@@ -187,10 +232,21 @@ function render(changed) {
           .filter(Boolean)
           .join("\n"),
       );
+      const done = task.result && !task.active;
+      const active = r.running && task.active;
+      d.className = "task" + (active ? " active" : "");
+      d.querySelector("summary").append(
+        el("i", done ? "✓" : active ? "●" : "○", done ? "complete" : ""),
+        el("span", task.goal),
+        el("small", task.model, task.model === r.model ? "lead" : "worker"),
+        el("b", "L" + task.level),
+      );
       for (const x of task.log) d.append(details("$ " + x.command, x.result));
       a.append(d);
     }
     a.append(el("pre", r.error || r.answer || r.live, r.error ? "error" : ""));
+    if (r.answer && !r.side && r.tasks?.length && i === t.runs.length - 1)
+      a.append(button("在旁聊中追问 ↗", () => api("side"), "ask"));
     if (r.answer)
       a.append(
         button(
@@ -237,11 +293,12 @@ function render(changed) {
   $("#model").textContent = "✳  " + c.planner + "  ﹀";
   $("#budget").textContent = c.budget.toLocaleString() + " tokens";
   $("#send").textContent = busy(t) === id ? "■" : "↑";
+  $("#send").setAttribute("aria-label", busy(t) === id ? "停止" : "发送");
   $("#send").disabled = !!busy(t) && busy(t) !== id;
   area.required = busy(t) !== id;
   $("#notice").textContent =
     (c.demo
-      ? "演示模式 · 不调用模型"
+      ? "规则演示 · 不调用模型"
       : db.dir && !t.side
         ? "可写项目 · " + db.dir
         : "纯文本模式") + "　 ·　Enter 发送";
@@ -294,12 +351,56 @@ function addRow(m) {
 $("#settings").onclick = $("#model").onclick = () => {
   draft = structuredClone(db.config);
   $("#demo").checked = draft.demo;
+  if (db.preview) $("#demo").disabled = true;
   $("#limit").value = draft.budget;
   $("#models").replaceChildren();
   draft.models.forEach(addRow);
   $("#keys").textContent = Object.entries(db.ready)
     .map(([k, v]) => k + (v ? " 已配置" : " 未配置"))
     .join("　");
+  if (db.canStore) {
+    $("dialog p").textContent =
+      "请填入供应商实际开放的模型 ID。密钥由 macOS 钥匙串保护的密钥加密，仅保存在本机。";
+    const service = el("select"),
+      key = el("input"),
+      note = el("small");
+    for (const k of ["openai", "deepseek", "ark"])
+      service.add(new Option(k, k));
+    key.type = "password";
+    key.placeholder = "API 密钥";
+    key.autocomplete = "off";
+    service.setAttribute("aria-label", "保存密钥的服务商");
+    const store = async (clear) => {
+      if (!clear && !key.value.trim()) return (note.textContent = "请输入密钥");
+      const provider = service.value;
+      if (clear && !confirm("删除 " + provider + " 的已保存密钥？")) return;
+      const old = db;
+      const secret = clear ? "" : key.value.trim();
+      key.value = "";
+      await api("credential", { provider, key: secret });
+      note.textContent =
+        old === db
+          ? "请检查错误提示"
+          : clear
+            ? "已删除本地密钥"
+            : "已保存 " + provider + " 密钥";
+      $("#keys").firstChild.textContent = Object.entries(db.ready)
+        .map(([k, v]) => k + (v ? " 已配置" : " 未配置"))
+        .join("　");
+    };
+    const group = el("div", null, "row");
+    group.append(
+      service,
+      key,
+      button("保存密钥", () => store(false)),
+      button("删除密钥", () => store(true)),
+      note,
+    );
+    $("#keys").append(group);
+    dialog.onclose = () => {
+      key.value = "";
+    };
+  }
   $("output").textContent = "";
   dialog.showModal();
 };

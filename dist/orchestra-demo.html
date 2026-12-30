@@ -1,0 +1,1523 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Orchestra · 离线预览</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4urzcVyFaWeOq92NR4xD4ujQC+uU//FKf/xwjQ9zBAI='; style-src 'sha256-BoCqDpZKgmI9S8fG4pSyJvPQKW2oMeGkiqTf5dJu7XU='; base-uri 'none'; form-action 'none'">
+<style>* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  height: 100dvh;
+  display: flex;
+  font:
+    14px/1.6 system-ui,
+    sans-serif;
+  color: #20252f;
+  background: #fcfcfa;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  border-radius: 9px;
+  padding: 7px 10px;
+  min-width: 0;
+}
+button,
+summary {
+  cursor: pointer;
+}
+button:hover {
+  background: #eaeae7;
+}
+aside {
+  width: 246px;
+  background: #18202b;
+  color: #dae0ea;
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  letter-spacing: -0.6px;
+  margin: 3px 8px 16px;
+}
+.logo,
+.wave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.logo i {
+  width: 3px;
+  height: 12px;
+  background: #ff8c64;
+  border-radius: 4px;
+}
+.logo i:nth-child(even) {
+  height: 22px;
+}
+.logo i:nth-child(3) {
+  height: 30px;
+}
+aside button {
+  width: 100%;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 10px 12px;
+}
+aside button:hover,
+.selected {
+  background: #2e3848;
+  color: white;
+}
+#new,
+.primary,
+#send {
+  background: #f87950;
+  color: #181b20;
+  font-weight: 650;
+}
+#new:hover,
+.primary:hover,
+#send:hover {
+  background: #ff986f;
+}
+#new small,
+#close {
+  float: right;
+  color: inherit;
+}
+nav {
+  flex: 1;
+  overflow: auto;
+}
+nav label,
+.hero label {
+  color: #8994a6;
+  font-size: 11px;
+  display: block;
+  margin: 18px 10px 6px;
+  letter-spacing: 1.6px;
+  font-weight: 650;
+}
+main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+header,
+.bar,
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+header {
+  height: 64px;
+  border-bottom: 1px solid #e9e9e5;
+  padding: 0 24px;
+}
+#title,
+#model {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#actions,
+.heading button,
+#send {
+  margin-left: auto;
+}
+#actions {
+  flex-shrink: 0;
+}
+#menu {
+  display: none;
+}
+header button,
+.heading button,
+.back {
+  font-size: 13px;
+  color: #68707e;
+}
+#scroll {
+  overflow: auto;
+  flex: 1;
+}
+article,
+footer {
+  width: min(92%, 820px);
+  margin: auto;
+  padding: 22px 8px;
+}
+footer {
+  padding: 10px 8px 18px;
+}
+.hero {
+  text-align: center;
+  margin: clamp(20px, 10vh, 120px) auto 0;
+}
+.wave {
+  justify-content: center;
+  height: 76px;
+  color: #ef7047;
+  gap: 0;
+}
+.wave i {
+  font-style: normal;
+  font-size: 11px;
+  line-height: 1;
+  width: 5px;
+}
+.h1 {
+  transform: scaleY(0.7);
+}
+.h2 {
+  transform: scaleY(1.4);
+}
+.h3 {
+  transform: scaleY(2);
+}
+.h4 {
+  transform: scaleY(2.8);
+}
+.h5 {
+  transform: scaleY(3.7);
+}
+.h6 {
+  transform: scaleY(4.6);
+}
+.h7 {
+  transform: scaleY(5.5);
+}
+h1 {
+  font-size: clamp(26px, 3vw, 38px);
+  letter-spacing: -1px;
+  margin: 6px;
+}
+p,
+small,
+#notice,
+#keys {
+  color: #717987;
+}
+small,
+#notice,
+#keys {
+  font-size: 12px;
+}
+.cards {
+  display: flex;
+  gap: 14px;
+  margin: 36px auto 12px;
+}
+.cards button,
+form,
+details,
+.row {
+  border: 1px solid #e2e3e4;
+  background: white;
+  border-radius: 14px;
+  padding: 16px;
+  text-align: left;
+}
+.cards button {
+  flex: 1;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.cards button:hover,
+form:focus-within {
+  border-color: #f59775;
+}
+.cards b,
+.heading b {
+  color: #ed673a;
+  font-size: 21px;
+}
+form {
+  box-shadow: 0 6px 24px #1722350a;
+  padding: 10px 14px;
+}
+textarea {
+  width: 100%;
+  resize: vertical;
+  max-height: 25vh;
+  outline: none;
+  font-size: 16px;
+}
+.bar button {
+  font-size: 13px;
+}
+#send {
+  width: 38px;
+  height: 38px;
+  font-size: 20px;
+  padding: 0;
+  border-radius: 12px;
+  flex: none;
+}
+#send:disabled {
+  opacity: 0.4;
+}
+#notice {
+  text-align: center;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+.user {
+  width: fit-content;
+  max-width: 90%;
+  background: #f1efeb;
+  border-radius: 16px 16px 2px 16px;
+  margin: 24px 0 20px auto;
+  padding: 12px 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.heading {
+  margin-bottom: 12px;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 15px/1.8 system-ui;
+  margin: 14px 0;
+}
+details {
+  padding: 10px 14px;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+details pre {
+  font: 13px/1.7 monospace;
+}
+.error,
+output {
+  color: #b43424;
+}
+dialog {
+  border: none;
+  border-radius: 20px;
+  width: min(94vw, 860px);
+  padding: 24px;
+  color: inherit;
+}
+dialog::backdrop {
+  background: #12182466;
+}
+dialog input,
+select {
+  border: 1px solid #ddd;
+  padding: 4px;
+  accent-color: #e86541;
+}
+input[type="number"] {
+  width: 92px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+  font-size: 12px;
+  background: #fafaf8;
+}
+.row label {
+  display: grid;
+  gap: 5px;
+}
+.row button {
+  margin-left: auto;
+}
+#save {
+  margin: 16px 12px 0 0;
+}
+@media (max-width: 850px) {
+  aside {
+    display: none;
+  }
+  .open aside {
+    position: absolute;
+    inset: 0 auto 0 0;
+    display: flex;
+    z-index: 2;
+    box-shadow: 0 0 0 100vw #0003;
+  }
+  #menu {
+    display: block;
+  }
+  header {
+    padding: 0 6px;
+  }
+  header button {
+    padding: 6px;
+  }
+  .cards {
+    gap: 5px;
+  }
+  .cards button {
+    padding: 10px;
+  }
+  .cards small,
+  .bar small {
+    display: none;
+  }
+  .hero {
+    margin: 20px auto;
+  }
+  .heading {
+    flex-wrap: wrap;
+  }
+  #actions button {
+    font-size: 12px;
+  }
+}
+.context,
+.quick,
+.progress,
+.task summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.context {
+  background: #f1f3f5;
+  border-radius: 14px;
+  align-items: flex-start;
+  padding: 16px 22px;
+  flex-direction: column;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.context span {
+  color: #536073;
+  font-size: 13px;
+}
+.quick {
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.quick button,
+.ask {
+  color: #a24521;
+  font-size: 13px;
+  border: 1px solid #f5c3ab;
+  background: #fff5ed;
+  border-radius: 18px;
+  padding: 6px 13px;
+}
+.quick button:hover,
+.ask:hover {
+  background: #fbe4d8;
+}
+.ask {
+  margin-right: 8px;
+}
+.progress {
+  margin: 18px 0 10px;
+  justify-content: space-between;
+}
+.task summary {
+  list-style: none;
+  min-height: 30px;
+}
+.task summary::-webkit-details-marker {
+  display: none;
+}
+.task summary:after {
+  content: "›";
+  color: #818792;
+  font-size: 19px;
+  line-height: 1;
+}
+.task[open] > summary:after {
+  transform: rotate(90deg);
+}
+.task[open] > summary {
+  border-bottom: 1px solid #eee;
+  padding-bottom: 8px;
+}
+.task:hover {
+  border-color: #c7cdd4;
+}
+.task.active {
+  border-color: #eb885a;
+}
+.task summary i {
+  width: 20px;
+  flex-shrink: 0;
+  line-height: 20px;
+  text-align: center;
+  border-radius: 50%;
+  font-size: 13px;
+  font-style: normal;
+  color: #a5aab0;
+}
+.task.active summary i {
+  color: #ea6c36;
+}
+.task summary .complete {
+  background: #dbf2e6;
+  color: #1c7650;
+  font-weight: bold;
+}
+.task summary span {
+  flex: 1;
+  font-weight: 500;
+}
+.task small {
+  font:
+    12px/1.5 ui-monospace,
+    monospace;
+  padding: 3px 9px;
+  border-radius: 6px;
+  max-width: 44%;
+}
+.task .lead {
+  color: #93401f;
+  background: #fff0e5;
+}
+.task .worker {
+  color: #285e73;
+  background: #e8f4f6;
+}
+.task summary b {
+  font:
+    600 12px ui-monospace,
+    monospace;
+  color: #637184;
+}
+.task pre {
+  margin: 10px 0 4px;
+  color: #515a64;
+  font-family: inherit;
+}
+@media (max-width: 550px) {
+  .task {
+    padding: 9px;
+  }
+  .task summary {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    gap: 5px 8px;
+  }
+  .task summary span {
+    grid-column: 2/4;
+  }
+  .task summary:after {
+    grid-row: 1;
+    grid-column: 4;
+  }
+  .task summary small {
+    grid-column: 2;
+    justify-self: start;
+    max-width: 100%;
+  }
+  .task summary b {
+    grid-column: 3;
+  }
+  .heading button {
+    padding: 0 4px;
+  }
+  .hero .cards button {
+    font-size: 13px;
+  }
+  .heading strong {
+    overflow-wrap: anywhere;
+  }
+  .heading {
+    gap: 5px;
+  }
+}
+</style>
+  </head>
+  <body>
+    <aside>
+      <h2>
+        <i class="logo"><i></i><i></i><i></i><i></i><i></i></i>Orchestra
+      </h2>
+      <button id="new">＋　新对话 <small>Alt N</small></button>
+      <input id="search" placeholder="⌕　搜索对话" aria-label="搜索对话" />
+      <nav></nav>
+      <button id="settings">⚙　模型与预算</button>
+    </aside>
+    <main>
+      <header>
+        <button id="menu">☰</button><strong id="title"></strong>
+        <div id="actions"></div>
+      </header>
+      <section id="scroll"><article></article></section>
+      <footer>
+        <form>
+          <textarea
+            required
+            maxlength="12000"
+            placeholder="描述开发任务，或提出一个问题…"
+            aria-label="任务"
+            rows="2"
+          ></textarea>
+          <div class="bar">
+            <button type="button" id="model"></button><small id="budget"></small
+            ><button id="send" aria-label="发送">↑</button>
+          </div>
+        </form>
+        <div id="notice"></div><small id="storage-note"></small>
+      </footer>
+    </main>
+    <dialog>
+      <button id="close">×</button>
+      <h2>模型与预算</h2>
+      <p>此预览在浏览器中离线运行。设置与对话仅保存在当前浏览器，不会调用模型或修改项目。</p>
+      <label><input type="checkbox" id="demo" /> 演示模式（不调用 API）</label
+      >　<label
+        >每轮预算
+        <input type="number" id="limit" min="1000" max="500000" /> tokens</label
+      >
+      <div id="models"></div>
+      <button id="add">＋ 添加模型</button>
+      <p>
+        代码 / 终端档位为 1–5 的策略假设。可选填 SWE-bench Verified 和
+        Terminal-Bench 百分数覆盖对应档位。相对成本越低越优先。
+      </p>
+      <div id="keys"></div>
+      <button class="primary" id="save">保存配置</button><output></output>
+    </dialog>
+    <script type="module">export const defaults = {
+  demo: true,
+  budget: 32000,
+  planner: "gpt-6.2-sol",
+  models: [
+    ["gpt-6.2-sol", "openai", 5, 5, 10],
+    ["deepseek-v4-flash", "deepseek", 3, 2, 1],
+    ["doubao-code", "ark", 4, 3, 2],
+    ["doubao-turbo", "ark", 2, 2, 0.8],
+  ].map(([id, provider, code, terminal, cost], i) => ({
+    id,
+    provider,
+    code,
+    terminal,
+    cost,
+    enabled: true,
+    worker: i !== 0,
+    swe: null,
+    bench: null,
+    source: "",
+  })),
+};
+export const providers = {
+  openai: true,
+  deepseek: true,
+  ark: true,
+  gateway: true,
+};
+export function check(c) {
+  if (
+    typeof c.demo !== "boolean" ||
+    !Number.isInteger(c.budget) ||
+    c.budget < 1000 ||
+    c.budget > 500000
+  )
+    throw Error("预算范围 1000–500000");
+  const ids = new Set();
+  for (const m of c.models) {
+    if (
+      typeof m.id !== "string" ||
+      ["constructor", "__proto__", "prototype"].includes(m.id) ||
+      !/^[\w.:/-]{1,128}$/.test(m.id) ||
+      ids.has(m.id) ||
+      !Object.hasOwn(providers, m.provider) ||
+      ![m.code, m.terminal].every(
+        (x) => Number.isInteger(x) && x >= 1 && x <= 5,
+      ) ||
+      !Number.isFinite(m.cost) ||
+      m.cost < 0 ||
+      ![m.swe, m.bench].every(
+        (x) => x === null || (Number.isFinite(x) && x >= 0 && x <= 100),
+      )
+    )
+      throw Error("请检查模型 ID、档位、评测和成本");
+    ids.add(m.id);
+  }
+  if (!c.models.some((m) => m.enabled && m.id === c.planner))
+    throw Error("请启用主模型");
+  return c;
+}
+export function rank(m, kind) {
+  const score = kind === "code" ? m.swe : m.bench;
+  return score == null
+    ? m[kind]
+    : 1 + [25, 45, 60, 80].filter((x) => score >= x).length;
+}
+export function route(c, t) {
+  if (
+    !["code", "terminal"].includes(t.kind) ||
+    ![1, 2, 3, 4, 5].includes(t.level) ||
+    !t.goal?.trim() ||
+    !t.accept?.trim()
+  )
+    throw Error("规划格式错误");
+  return (
+    c.models
+      .filter((m) => m.enabled && m.worker && rank(m, t.kind) >= t.level)
+      .sort(
+        (a, b) => a.cost - b.cost || rank(b, t.kind) - rank(a, t.kind),
+      )[0] || c.models.find((m) => m.id === c.planner)
+  );
+}
+
+// Relative costs and skill levels are scenario inputs, not benchmark scores.
+export const previewDefaults = {
+  ...defaults,
+  planner: "gpt-6.3-astra",
+  models: [
+    { ...defaults.models[0], id: "gpt-6.3-astra" },
+    {
+      ...defaults.models[1],
+      id: "gpt-6.1-terra",
+      provider: "openai",
+      code: 4,
+      terminal: 3,
+      cost: 1,
+    },
+  ],
+};
+function steps(prompt) {
+  const topic = prompt.trim().replace(/\s+/g, " ").slice(0, 36);
+  const test = [
+    "运行回归测试",
+    "terminal",
+    2,
+    "覆盖正常、空输入和异常路径，报告失败用例",
+  ];
+  if (/部署|迁移|docker|rollback|发布|回滚|deploy/i.test(topic))
+    return [
+      [
+        "梳理依赖与发布前检查",
+        "terminal",
+        2,
+        "列出外部依赖、版本和健康检查方式",
+      ],
+      [
+        "设计灰度切流与回滚策略",
+        "terminal",
+        5,
+        "列出回滚阈值、数据兼容性约束和恢复步骤",
+      ],
+      ["编写并检查部署配置", "code", 3, "确认配置不包含密钥，服务探针可用"],
+      [
+        "演练回滚与恢复",
+        "terminal",
+        3,
+        "检查旧版本和数据是否兼容，确认恢复后服务可用",
+      ],
+    ];
+  if (/并发|重复|支付|订单|竞态|幂等|race|锁/.test(topic))
+    return [
+      ["复现并发请求", "terminal", 2, "构造两个同时到达的请求，记录操作次数"],
+      [
+        "确定幂等边界和失败恢复策略",
+        "code",
+        5,
+        "覆盖并发、超时重试和写入中断，确保副作用只发生一次",
+      ],
+      ["实现去重与冲突处理", "code", 4, "复用已有结果，不覆盖已经成功的记录"],
+      ["验证并发与重试", "terminal", 3, "同一业务键重复提交只产生一条有效记录"],
+    ];
+  if (/排查|修复|失败|报错|故障|bug|崩溃/i.test(topic))
+    return [
+      ["构造最小复现", "terminal", 2, "固定触发输入并记录失败日志"],
+      ["定位错误分支并修复", "code", 4, "解释根因，最小化变更并保持原有接口"],
+      test,
+    ];
+  if (/梳理|了解|理解|结构|文档|readme/i.test(topic))
+    return [
+      ["定位入口与关键模块", "code", 2, "列出启动入口和模块边界"],
+      ["整理依赖与数据流", "code", 3, "说明请求路径和主要状态变化"],
+    ];
+  if (/预算|权重|分配|budget/i.test(topic))
+    return [
+      ["确认整数与余数规则", "code", 2, "明确非法输入、零预算与平局规则"],
+      [
+        "实现最大余数分配",
+        "code",
+        4,
+        "用精确整数运算保证总量守恒，平局按输入顺序处理",
+      ],
+      ["验证精度与边界", "terminal", 3, "覆盖最大安全整数、相同权重和稀疏数组"],
+    ];
+  return [
+    [
+      "明确范围与边界",
+      "code",
+      2,
+      "界定「" + topic + "」的输入、预期输出和失败条件",
+    ],
+    ["实现核心逻辑", "code", 3, "验证主路径，保持原有公开接口兼容"],
+    test,
+  ];
+}
+function pause(ms, signal) {
+  signal.throwIfAborted();
+  return new Promise((resolve, reject) => {
+    const stop = () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", stop);
+      resolve();
+    }, ms);
+    signal.addEventListener("abort", stop, { once: true });
+  });
+}
+function sideReply(r, history) {
+  const source = history.findLast((x) => x.tasks?.length);
+  if (!source) return "旁聊演示 · 请从已拆解的任务进入旁聊，查看分配依据。";
+  const tasks = source.tasks;
+  const target = tasks.find((t) => t.model === source.model) || tasks[0];
+  const index = r.prompt.match(/(?:步骤|第)\s*([1-6一二三四五六])/u)?.[1];
+  const task =
+    tasks[(Number(index) || "一二三四五六".indexOf(index) + 1) - 1] || target;
+  const context = "旁聊演示 · " + source.prompt.slice(0, 46) + "\n";
+  if (/风险|测试|验收|验证/.test(r.prompt))
+    return context + tasks.map((x, i) => i + 1 + ". " + x.accept).join("\n");
+  if (/token|成本|缓存|节约|省钱/i.test(r.prompt))
+    return (
+      context +
+      "共 " +
+      tasks.length +
+      " 步，" +
+      tasks.filter((t) => t.model !== source.model).length +
+      " 步由执行模型承担。每一步的修订保留原模型与会话前缀。实际缓存命中和费用需由供应商返回。"
+    );
+  return (
+    context +
+    "「" +
+    task.goal +
+    "」分给 " +
+    task.model +
+    "。" +
+    task.reason +
+    "。\n验收条件：" +
+    task.accept +
+    "。"
+  );
+}
+export async function demoRun(r, c, history, signal, update) {
+  r.phase = "规划";
+  r.tasks = [];
+  r.log = [];
+  update();
+  if (r.side) {
+    r.phase = "旁聊";
+    await pause(260, signal);
+    r.answer = sideReply(r, history);
+    return;
+  }
+  await pause(520, signal);
+  r.tasks = steps(r.prompt).map(([goal, kind, level, accept]) => {
+    const t = { goal, kind, level, accept, log: [] };
+    const m = route(c, t),
+      domain = kind === "code" ? "代码" : "终端";
+    const reason =
+      domain +
+      "要求 L" +
+      level +
+      "，" +
+      (m.worker
+        ? "所选模型能力为 L" +
+          rank(m, kind) +
+          "，在达标模型中相对成本最低（" +
+          m.cost +
+          "）"
+        : "没有达标的执行模型，由主模型接管");
+    return { ...t, model: m.id, reason };
+  });
+  for (const task of r.tasks) {
+    r.phase = "执行";
+    task.active = true;
+    update();
+    await pause(760, signal);
+    task.result = "模拟完成";
+    task.active = false;
+  }
+  r.phase = "复核";
+  update();
+  await pause(550, signal);
+  const workers = r.tasks.filter((t) => t.model !== c.planner).length;
+  r.answer =
+    "演示完成 · " +
+    workers +
+    " 步交给执行模型，" +
+    (r.tasks.length - workers) +
+    " 步由主模型接管。\n" +
+    c.planner +
+    " 负责规划与复核。此处仅模拟过程，未调用模型或修改文件。";
+}
+
+function newId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
+}
+
+// The Node server and offline preview share the same thread state machine.
+export function createController({ db, save, run, dir, check }) {
+  const jobs = new Map();
+  for (const t of db.threads)
+    for (const r of t.runs)
+      if (r.running) {
+        r.running = false;
+        r.phase = "已中断";
+      }
+  save();
+  function start(t, prompt) {
+    if (jobs.has(!!t.side)) throw Error("已有任务在运行");
+    if (!prompt?.trim() || prompt.length > 12000)
+      throw Error("输入需在 1–12000 字符内");
+    const c = structuredClone(db.config);
+    const r = {
+      id: newId(),
+      prompt,
+      side: t.side,
+      demo: c.demo,
+      model: c.planner,
+      budget: c.budget,
+      running: true,
+      live: "",
+      time: Date.now(),
+    };
+    const history = t.runs.slice();
+    if (!t.runs.length && !t.parent) t.title = prompt.slice(0, 36);
+    t.runs.push(r);
+    t.time = r.time;
+    const ctl = new AbortController();
+    jobs.set(!!t.side, { ctl, id: t.id });
+    let timer;
+    run(r, c, history, ctl.signal, dir, () => {
+      timer ??= setTimeout(() => {
+        timer = null;
+        save();
+      }, 500);
+    })
+      .then(() => (r.phase = "已完成"))
+      .catch((e) => {
+        r.phase = ctl.signal.aborted ? "已停止" : "失败";
+        r.error = ctl.signal.aborted ? "" : String(e.message).slice(0, 600);
+      })
+      .finally(() => {
+        clearTimeout(timer);
+        jobs.delete(!!t.side);
+        r.running = false;
+        r.live = "";
+        save();
+      });
+  }
+  function action(b) {
+    const t = db.threads.find((x) => x.id === b.id);
+    switch (b.action) {
+      case "configure":
+        db.config = check(b.config);
+        break;
+      case "new":
+      case "fork":
+      case "side": {
+        const parent = b.action === "new" ? null : t;
+        const runs = parent
+          ? parent.runs
+              .slice(0, b.index == null ? undefined : b.index + 1)
+              .filter((r) => !r.running)
+          : [];
+        if (parent && b.action === "side" && parent.runs.at(-1)?.running) {
+          const current = parent.runs.at(-1);
+          runs.push({
+            prompt: current.prompt,
+            model: current.model,
+            demo: current.demo,
+            tasks: current.tasks,
+            answer: JSON.stringify(
+              current.tasks.map((x) => [x.goal, x.result?.slice(-160)]),
+            ),
+            phase: "进行中快照",
+          });
+        }
+        const next = {
+          id: newId(),
+          parent: parent?.id,
+          side: b.action === "side",
+          title: parent
+            ? (b.action === "side" ? "旁聊 · " : "分支 · ") +
+              parent.title.slice(0, 44)
+            : "新对话",
+          time: Date.now(),
+          runs: structuredClone(runs),
+          inherited: runs.length,
+        };
+        db.threads.unshift(next);
+        return next.id;
+      }
+      case "pin":
+        t.pin = !t.pin;
+        break;
+      case "rename":
+        if (b.title.trim()) t.title = b.title.trim().slice(0, 72);
+        break;
+      case "delete":
+        if (jobs.get(!!t.side)?.id === t.id) throw Error("请先停止任务");
+        db.threads = db.threads.filter((x) => x !== t);
+        break;
+      case "send":
+        start(t, b.prompt);
+        break;
+      case "stop":
+        if (jobs.get(!!t.side)?.id === t.id) jobs.get(!!t.side).ctl.abort();
+        break;
+      default:
+        throw Error("未知操作");
+    }
+  }
+  return { action, jobs };
+}
+
+function offline(boot) {
+  const key = "orchestra.preview.v1";
+  const db = {
+    config: structuredClone(previewDefaults),
+    threads: [],
+    dir: null,
+    preview: true,
+    offline: true,
+  };
+  const storageNote = document.querySelector("#storage-note");
+  let persistent = true;
+  function temporary() {
+    persistent = false;
+    storageNote.textContent = "浏览器存储不可用，刷新将丢失本页的更改。";
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (saved) {
+      db.config = check({ ...saved.config, demo: true });
+      db.threads = saved.threads;
+    }
+  } catch {
+    temporary();
+  }
+  function save() {
+    if (!persistent) return;
+    try {
+      localStorage.setItem(key, JSON.stringify(db));
+    } catch {
+      temporary();
+    }
+  }
+  const selection = {
+    get thread() {
+      if (persistent) return localStorage.getItem(key + ".thread");
+    },
+    set thread(id) {
+      if (!persistent) return;
+      try {
+        localStorage.setItem(key + ".thread", id);
+      } catch {
+        temporary();
+      }
+    },
+  };
+  const { action, jobs } = createController({
+    db,
+    save,
+    dir: null,
+    check: (c) => check({ ...c, demo: true }),
+    run: (r, c, history, signal, _dir, update) =>
+      demoRun(r, c, history, signal, update),
+  });
+  const ready = Object.fromEntries(
+    Object.keys(providers).map((k) => [k, false]),
+  );
+  async function request(url, { body } = {}) {
+    if (url !== "/api") throw Error("离线预览不支持外部请求");
+    const selected = body && action(JSON.parse(body));
+    if (body) save();
+    const snapshot = structuredClone({
+      ...db,
+      selected,
+      busy: jobs.get(false)?.id,
+      sideBusy: jobs.get(true)?.id,
+      ready,
+    });
+    return { json: async () => snapshot };
+  }
+  document.querySelector("#demo").disabled = true;
+  document.querySelector("#keys").hidden = true;
+  boot(request, selection);
+}
+offline(function (fetch, localStorage) {
+const $ = (s) => document.querySelector(s);
+const el = (tag, txt, cls) => {
+  const e = document.createElement(tag);
+  if (txt != null) e.textContent = txt;
+  if (cls) e.className = cls;
+  return e;
+};
+function button(text, fn, cls) {
+  const b = el("button", text, cls);
+  b.onclick = fn;
+  return b;
+}
+let db,
+  id = localStorage.thread,
+  t,
+  draft,
+  timer,
+  seq = 0;
+const drafts = {},
+  area = $("textarea"),
+  dialog = $("dialog");
+async function api(action, extra = {}) {
+  const n = ++seq;
+  clearTimeout(timer);
+  try {
+    const res = await fetch("/api", {
+      method: action ? "POST" : "GET",
+      headers: { "X-Orchestra": "1" },
+      body: action ? JSON.stringify({ action, id, ...extra }) : undefined,
+    });
+    const state = await res.json();
+    if (state.error) throw Error(state.error);
+    if (n !== seq) return;
+    db = state;
+    if (!db.threads.length) return api("new");
+    if (action === "send") {
+      area.value = "";
+      drafts[id] = "";
+    }
+    select(db.selected || id);
+    if (action === "configure") dialog.close();
+  } catch (e) {
+    if (dialog.open) $("output").textContent = e.message;
+    else alert(e.message);
+  } finally {
+    if (n === seq && (db?.busy || db?.sideBusy))
+      timer = setTimeout(() => api(), 450);
+  }
+}
+function select(next) {
+  t = db.threads.find((x) => x.id === next) || db.threads[0];
+  const changed = id !== t.id;
+  if (changed) {
+    drafts[id] = area.value;
+    area.value = drafts[t.id] || "";
+  }
+  localStorage.thread = id = t.id;
+  if (changed) document.body.classList.remove("open");
+  sidebar();
+  render(changed);
+}
+function busy(thread) {
+  return thread.side ? db.sideBusy : db.busy;
+}
+function sidebar() {
+  const nav = $("nav");
+  nav.replaceChildren();
+  for (const pin of [true, false]) {
+    const list = db.threads
+      .filter(
+        (x) =>
+          !!x.pin === pin &&
+          x.title.toLowerCase().includes($("#search").value.toLowerCase()),
+      )
+      .sort((a, b) => b.time - a.time);
+    if (list.length) nav.append(el("label", pin ? "置顶" : "最近对话"));
+    for (const x of list)
+      nav.append(
+        button(
+          (busy(x) === x.id
+            ? "◉  "
+            : x.side
+              ? "◌  "
+              : x.parent
+                ? "⑂  "
+                : "▫  ") + x.title,
+          () => {
+            select(x.id);
+            document.body.classList.remove("open");
+          },
+          x.id === id ? "selected" : "",
+        ),
+      );
+  }
+}
+function details(title, text) {
+  const d = el("details");
+  d.append(el("summary", title), el("pre", text));
+  return d;
+}
+function render(changed) {
+  const a = $("article"),
+    scroll = $("#scroll"),
+    bottom = scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 85;
+  const open = [...a.querySelectorAll("details")].map((x) => x.open);
+  const c = db.config;
+  $("#title").textContent = t.title;
+  $("#actions").replaceChildren(
+    button(t.pin ? "取消置顶" : "置顶", () => api("pin")),
+    button("旁聊", () => api("side")),
+    button("分叉", () => api("fork")),
+    button("改名", () => {
+      const title = prompt("对话名称", t.title);
+      if (title) api("rename", { title });
+    }),
+    button("删除", () => {
+      if (confirm("删除这段对话？")) api("delete");
+    }),
+  );
+  a.replaceChildren();
+  const parent = db.threads.find((x) => x.id === t.parent);
+  if (parent)
+    a.append(button("↖ 返回 " + parent.title, () => select(parent.id), "back"));
+  if (!t.runs.length && !t.side) {
+    const hero = el("div", null, "hero");
+    const art = el("div", null, "wave");
+    for (let i = 0; i < 54; i++)
+      art.append(
+        el(
+          "i",
+          "│",
+          "h" + Math.round(4 + 3 * Math.sin(i / 5) * Math.cos(i / 9)),
+        ),
+      );
+    hero.append(
+      art,
+      el("label", "ORCHESTRA   /   WORKSPACE"),
+      el("h1", "今天想构建什么？"),
+      el("p", "主模型拆解任务，按难度分配执行模型，并复核结果。"),
+    );
+    const cards = el("div", null, "cards");
+    if (c.demo)
+      hero.lastChild.textContent = "选一个示例，发送后展开步骤查看分配依据。";
+    for (const [icon, name, desc] of c.demo
+      ? [
+          ["↗", "支付幂等", "修复支付回调并发导致的重复扣费，补充回归测试"],
+          ["⌘", "预算分配", "按模型权重分配整数预算，避免精度损失"],
+          ["✓", "灰度发布", "设计服务部署、灰度切流和回滚方案"],
+        ]
+      : [
+          ["⌘", "理解项目", "梳理项目结构、关键入口和数据流"],
+          ["↗", "实现功能", "设计并实现一个功能，先分析需求和边界："],
+          ["✓", "排查问题", "复现以下问题，定位根因并补充回归测试："],
+        ]) {
+      const b = button("", () => {
+        area.value = desc;
+        area.focus();
+      });
+      b.append(el("b", icon), el("strong", name), el("small", desc));
+      cards.append(b);
+    }
+    hero.append(cards);
+    a.append(hero);
+  }
+  if (t.side) {
+    a.append(el("p", "旁聊 · 主模型直接回答，不使用工具，不回写原对话。"));
+    const source = t.runs
+      .slice(0, t.inherited)
+      .findLast((x) => x.tasks?.length);
+    if (source) {
+      const box = el("div", null, "context");
+      box.append(el("small", "来自主对话的快照"), el("strong", source.prompt));
+      source.tasks.forEach((x, i) =>
+        box.append(el("span", i + 1 + "  " + x.goal + "  ·  " + x.model)),
+      );
+      a.append(box);
+      if (t.inherited === t.runs.length) {
+        const prompts = el("div", null, "quick");
+        for (const q of [
+          "为什么这样分配模型？",
+          "如何验收？",
+          "能节约多少 Token？",
+        ]) {
+          prompts.append(
+            button(q, () => {
+              area.value = q;
+              area.focus();
+            }),
+          );
+        }
+        a.append(prompts);
+      }
+    }
+  }
+  t.runs.forEach((r, i) => {
+    if (t.side && i < t.inherited) return;
+    a.append(el("div", r.prompt, "user"));
+    const h = el("div", null, "heading");
+    h.append(
+      el("b", "✳"),
+      el("strong", r.model),
+      el("small", (r.demo ? "演示 · " : "") + r.phase),
+    );
+    if (!r.running)
+      h.append(button("从这里分叉", () => api("fork", { index: i })));
+    a.append(h);
+    for (const x of r.log || []) a.append(details("$ " + x.command, x.result));
+    if (r.tasks?.length) {
+      const line = el("div", null, "progress");
+      line.append(
+        el("strong", "任务拆解"),
+        el(
+          "small",
+          r.tasks.filter((x) => x.result && !x.active).length +
+            " / " +
+            r.tasks.length +
+            " 步完成",
+        ),
+      );
+      a.append(line);
+    }
+    for (const task of r.tasks || []) {
+      const d = details(
+        "",
+        [
+          task.kind === "code" ? "代码任务" : "终端任务",
+          task.reason,
+          "验收：" + task.accept,
+          task.feedback,
+          task.result,
+        ]
+          .filter(Boolean)
+          .join("\n"),
+      );
+      const done = task.result && !task.active;
+      const active = r.running && task.active;
+      d.className = "task" + (active ? " active" : "");
+      d.querySelector("summary").append(
+        el("i", done ? "✓" : active ? "●" : "○", done ? "complete" : ""),
+        el("span", task.goal),
+        el("small", task.model, task.model === r.model ? "lead" : "worker"),
+        el("b", "L" + task.level),
+      );
+      for (const x of task.log) d.append(details("$ " + x.command, x.result));
+      a.append(d);
+    }
+    a.append(el("pre", r.error || r.answer || r.live, r.error ? "error" : ""));
+    if (r.answer && !r.side && r.tasks?.length && i === t.runs.length - 1)
+      a.append(button("在旁聊中追问 ↗", () => api("side"), "ask"));
+    if (r.answer)
+      a.append(
+        button(
+          "复制结果",
+          async (e) => {
+            await navigator.clipboard.writeText(r.answer);
+            e.target.textContent = "已复制";
+          },
+          "back",
+        ),
+      );
+    if (!r.demo && r.usage)
+      a.append(
+        details(
+          (r.estimated ? "估算 · " : "") +
+            "输入 " +
+            r.usage.input +
+            "　缓存读取 " +
+            r.usage.cache +
+            "　输出 " +
+            r.usage.output +
+            "　共 " +
+            r.total +
+            " / " +
+            r.budget,
+          Object.entries(r.byModel || {})
+            .map(
+              ([name, x]) =>
+                name +
+                " · " +
+                x.calls +
+                " 次 · " +
+                x.total +
+                " tokens · 缓存 " +
+                x.cache,
+            )
+            .join("\n"),
+        ),
+      );
+  });
+  if (!changed)
+    a.querySelectorAll("details").forEach((x, i) => (x.open = !!open[i]));
+  if (changed || bottom) scroll.scrollTop = scroll.scrollHeight;
+  $("#model").textContent = "✳  " + c.planner + "  ﹀";
+  $("#budget").textContent = c.budget.toLocaleString() + " tokens";
+  $("#send").textContent = busy(t) === id ? "■" : "↑";
+  $("#send").setAttribute("aria-label", busy(t) === id ? "停止" : "发送");
+  $("#send").disabled = !!busy(t) && busy(t) !== id;
+  area.required = busy(t) !== id;
+  $("#notice").textContent =
+    (c.demo
+      ? "规则演示 · 不调用模型"
+      : db.dir && !t.side
+        ? "可写项目 · " + db.dir
+        : "纯文本模式") + "　 ·　Enter 发送";
+}
+function addRow(m) {
+  const row = el("div", null, "row");
+  const field = (name, type, v) => {
+    const label = el("label", name),
+      input = el(type === "select" ? "select" : "input");
+    if (type === "select")
+      for (const k of Object.keys(db.ready)) input.add(new Option(k, k));
+    else input.type = type;
+    if (["checkbox", "radio"].includes(type)) input.checked = v;
+    else input.value = v ?? "";
+    label.append(input);
+    row.append(label);
+    return input;
+  };
+  const main = field("主模型", "radio", m.id === draft.planner);
+  main.name = "lead";
+  const enabled = field("启用", "checkbox", m.enabled),
+    worker = field("执行", "checkbox", m.worker);
+  const model = field("模型 ID", "text", m.id),
+    provider = field("服务", "select", m.provider);
+  const nums = ["code", "terminal", "cost", "swe", "bench"].map((k, i) =>
+    field(["代码", "终端", "相对成本", "SWE %", "TB %"][i], "number", m[k]),
+  );
+  const source = field("评测来源 / 版本", "text", m.source);
+  row.append(button("移除", () => row.remove()));
+  row.read = () => {
+    if (main.checked) draft.planner = model.value;
+    const [code, terminal, cost, swe, bench] = nums.map((x) =>
+      x.value === "" ? null : Number(x.value),
+    );
+    return {
+      id: model.value,
+      provider: provider.value,
+      worker: worker.checked,
+      enabled: enabled.checked,
+      code,
+      terminal,
+      cost,
+      swe,
+      bench,
+      source: source.value,
+    };
+  };
+  $("#models").append(row);
+}
+$("#settings").onclick = $("#model").onclick = () => {
+  draft = structuredClone(db.config);
+  $("#demo").checked = draft.demo;
+  if (db.preview) $("#demo").disabled = true;
+  $("#limit").value = draft.budget;
+  $("#models").replaceChildren();
+  draft.models.forEach(addRow);
+  $("#keys").textContent = Object.entries(db.ready)
+    .map(([k, v]) => k + (v ? " 已配置" : " 未配置"))
+    .join("　");
+  if (db.canStore) {
+    $("dialog p").textContent =
+      "请填入供应商实际开放的模型 ID。密钥由 macOS 钥匙串保护的密钥加密，仅保存在本机。";
+    const service = el("select"),
+      key = el("input"),
+      note = el("small");
+    for (const k of ["openai", "deepseek", "ark"])
+      service.add(new Option(k, k));
+    key.type = "password";
+    key.placeholder = "API 密钥";
+    key.autocomplete = "off";
+    service.setAttribute("aria-label", "保存密钥的服务商");
+    const store = async (clear) => {
+      if (!clear && !key.value.trim()) return (note.textContent = "请输入密钥");
+      const provider = service.value;
+      if (clear && !confirm("删除 " + provider + " 的已保存密钥？")) return;
+      const old = db;
+      const secret = clear ? "" : key.value.trim();
+      key.value = "";
+      await api("credential", { provider, key: secret });
+      note.textContent =
+        old === db
+          ? "请检查错误提示"
+          : clear
+            ? "已删除本地密钥"
+            : "已保存 " + provider + " 密钥";
+      $("#keys").firstChild.textContent = Object.entries(db.ready)
+        .map(([k, v]) => k + (v ? " 已配置" : " 未配置"))
+        .join("　");
+    };
+    const group = el("div", null, "row");
+    group.append(
+      service,
+      key,
+      button("保存密钥", () => store(false)),
+      button("删除密钥", () => store(true)),
+      note,
+    );
+    $("#keys").append(group);
+    dialog.onclose = () => {
+      key.value = "";
+    };
+  }
+  $("output").textContent = "";
+  dialog.showModal();
+};
+$("#save").onclick = () => {
+  draft.planner = "";
+  draft.models = [...$("#models").children].map((row) => row.read());
+  draft.demo = $("#demo").checked;
+  draft.budget = Number($("#limit").value);
+  api("configure", { config: draft });
+};
+$("#add").onclick = () =>
+  addRow({
+    id: "",
+    provider: "gateway",
+    enabled: true,
+    worker: true,
+    code: 3,
+    terminal: 3,
+    cost: 1,
+  });
+$("#close").onclick = () => dialog.close();
+$("#search").oninput = sidebar;
+$("#new").onclick = () => api("new");
+$("main").addEventListener("click", (e) => {
+  if (e.target.id !== "menu") document.body.classList.remove("open");
+});
+$("#menu").onclick = () => document.body.classList.toggle("open");
+$("form").onsubmit = (e) => {
+  e.preventDefault();
+  if (busy(t) === id) api("stop");
+  else if (!busy(t) && area.value.trim()) api("send", { prompt: area.value });
+};
+area.onkeydown = (e) => {
+  if (!e.isComposing && e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    if (!busy(t)) $("form").requestSubmit();
+  }
+};
+document.onkeydown = (e) => {
+  if (!dialog.open && e.altKey && e.key === "n") api("new");
+};
+api();
+
+});</script>
+  </body>
+</html>

@@ -383,3 +383,160 @@ input[type="number"] {
     font-size: 12px;
   }
 }
+.context,
+.quick,
+.progress,
+.task summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.context {
+  background: #f1f3f5;
+  border-radius: 14px;
+  align-items: flex-start;
+  padding: 16px 22px;
+  flex-direction: column;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.context span {
+  color: #536073;
+  font-size: 13px;
+}
+.quick {
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.quick button,
+.ask {
+  color: #a24521;
+  font-size: 13px;
+  border: 1px solid #f5c3ab;
+  background: #fff5ed;
+  border-radius: 18px;
+  padding: 6px 13px;
+}
+.quick button:hover,
+.ask:hover {
+  background: #fbe4d8;
+}
+.ask {
+  margin-right: 8px;
+}
+.progress {
+  margin: 18px 0 10px;
+  justify-content: space-between;
+}
+.task summary {
+  list-style: none;
+  min-height: 30px;
+}
+.task summary::-webkit-details-marker {
+  display: none;
+}
+.task summary:after {
+  content: "›";
+  color: #818792;
+  font-size: 19px;
+  line-height: 1;
+}
+.task[open] > summary:after {
+  transform: rotate(90deg);
+}
+.task[open] > summary {
+  border-bottom: 1px solid #eee;
+  padding-bottom: 8px;
+}
+.task:hover {
+  border-color: #c7cdd4;
+}
+.task.active {
+  border-color: #eb885a;
+}
+.task summary i {
+  width: 20px;
+  flex-shrink: 0;
+  line-height: 20px;
+  text-align: center;
+  border-radius: 50%;
+  font-size: 13px;
+  font-style: normal;
+  color: #a5aab0;
+}
+.task.active summary i {
+  color: #ea6c36;
+}
+.task summary .complete {
+  background: #dbf2e6;
+  color: #1c7650;
+  font-weight: bold;
+}
+.task summary span {
+  flex: 1;
+  font-weight: 500;
+}
+.task small {
+  font:
+    12px/1.5 ui-monospace,
+    monospace;
+  padding: 3px 9px;
+  border-radius: 6px;
+  max-width: 44%;
+}
+.task .lead {
+  color: #93401f;
+  background: #fff0e5;
+}
+.task .worker {
+  color: #285e73;
+  background: #e8f4f6;
+}
+.task summary b {
+  font:
+    600 12px ui-monospace,
+    monospace;
+  color: #637184;
+}
+.task pre {
+  margin: 10px 0 4px;
+  color: #515a64;
+  font-family: inherit;
+}
+@media (max-width: 550px) {
+  .task {
+    padding: 9px;
+  }
+  .task summary {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    gap: 5px 8px;
+  }
+  .task summary span {
+    grid-column: 2/4;
+  }
+  .task summary:after {
+    grid-row: 1;
+    grid-column: 4;
+  }
+  .task summary small {
+    grid-column: 2;
+    justify-self: start;
+    max-width: 100%;
+  }
+  .task summary b {
+    grid-column: 3;
+  }
+  .heading button {
+    padding: 0 4px;
+  }
+  .hero .cards button {
+    font-size: 13px;
+  }
+  .heading strong {
+    overflow-wrap: anywhere;
+  }
+  .heading {
+    gap: 5px;
+  }
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "goal": "Astra 已完成并发设计，写入 DESIGN.md。明确同步登记、延后扣款、成功缓存、失败清理及冲突处理的顺序。",
+    "accept": "设计涵盖同步抛错、异步拒绝、并发等待和失败后重试，并说明单进程内存去重的边界。",
+    "kind": "code",
+    "level": 5
+  },
+  {
+    "goal": "Terra 依据步骤 1 的 DESIGN.md，在 solutions/payment.mjs 实现 Node ESM 命名导出 createHandler(charge)，返回异步 handle(key, payload)。工厂同步校验 charge，handle 异步校验非空字符串 key 和字符串 payload，非法参数使用 TypeError。使用实例独立的 Map，同步登记共享操作后再调用 charge(key, payload)。同键同内容共享并发及成功结果，异内容拒绝 code 为 CONFLICT 的错误，不同键独立执行。",
+    "accept": "同键同内容并发及成功后重试只调用一次 charge，返回相同结果。进行中及成功后的冲突均不触发扣款。空 payload 合法，非法参数不触发扣款。",
+    "kind": "code",
+    "level": 4
+  },
+  {
+    "goal": "Terra 在步骤 2 的 payment.mjs 中完善共享操作的失败处理，将 charge 同步抛错和异步拒绝统一处理，在通知等待者之前清除失败记录并原样抛出错误。只在共享操作中清理一次。",
+    "accept": "同步和异步失败时所有等待者收到同一原始错误对象，下一次请求可立即重试，旧等待者不会删除新记录，成功重试后继续去重。",
+    "kind": "code",
+    "level": 4
+  },
+  {
+    "goal": "Terra 完成步骤 3 后，用 node --input-type=module 和 node:assert/strict 在终端直接验证 payment.mjs，不写测试文件。使用可手动完成的 Promise 控制并发顺序，检查成功、冲突、不同键独立、两类失败重试及非法参数。",
+    "accept": "断言全部通过，核对 charge 调用次数与参数、成功结果、错误对象身份及 CONFLICT 错误码。仅修改指定实现文件，不提交。",
+    "kind": "terminal",
+    "level": 3
+  }
+]

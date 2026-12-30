@@ -2,7 +2,29 @@
 
 本地单用户编程工作台，基于 Pi Agent Core 和 Node.js。中文 Web GUI 包含流式进度、命令与结果、任务分配理由、按模型统计、停止、搜索、改名、置顶、旁聊和任意轮次分叉。旁聊独立回答，分叉复制会话快照，所有主线程共用一个项目目录。每次允许一个主任务和一个旁聊并行。
 
-## 运行
+## 快速体验
+
+下载 [单文件交互预览](dist/orchestra-demo.html) 后用浏览器打开，或在执行 `npm ci` 后运行 `npm run preview`。后者使用 3000 端口和独立的 ~/.orchestra-preview。选择「支付幂等」并发送，展开第 2 步，再点「在旁聊中追问」。还可以在「模型与预算」调整执行者档位，在分叉里重试并比较结果。
+
+演示根据关键词选取任务模板，由真实路由代码决定分配，旁聊按任务快照解释。无模型调用、终端操作或真实费用。示例中的 Astra 和 Terra 名称仅表示角色，实际 API 可用性取决于供应商及账号。
+
+- [Astra 与 Terra 四道编程样本及复核](eval/live/REPORT.md)
+- [两种配置的 26 次离线分配检查](eval/REPORT.md)
+
+## macOS 客户端
+
+Electron 45.8.3，支持 macOS 13 及以上。Apple 芯片选 arm64，Intel 选 x64。解压 ZIP 将 Orchestra.app 拖到「应用程序」。当前为 ad-hoc 签名的开发构建，无 Apple Developer ID 签名或公证，Gatekeeper 可能阻止启动。发布包不需要另装 Node。macOS 自行构建可用以下命令，需 Node 22.19+、Python 3、系统签名和归档工具。
+
+```sh
+npm ci --prefix packaging --ignore-scripts
+node packaging/build-mac.mjs arm64   # Intel 改为 x64，省略架构可生成两种包
+```
+
+生成物在 dist/，含 SHA-256 校验文件。客户端直接使用 Pi 和本地应用协议，不开放 HTTP 端口。通过「模型与预算」配置供应商、模型 ID 与 API 密钥。已保存密钥经 Electron safeStorage 加密，受 macOS 钥匙串保护。项目记录存放在 ~/Library/Application Support/Orchestra/，聊天记录本身为明文。桌面端的自定义网关沿用下文的环境变量设置。
+
+按 ⌘O 打开可丢弃的项目副本。每次打开项目时都会先进入演示模式。真实终端操作需运行 Docker Desktop，并提前执行 `docker pull node:22-alpine`。请先阅读下方的读写范围和风险。
+
+## Web 服务
 
 Linux 或 macOS，Node.js ≥22.19。源码运行：
 
@@ -14,15 +36,15 @@ npm start
 从发布包安装（需要 npm 仓库网络）：
 
 ```sh
-npm install --prefix ./orchestra-app ./orchestra-local-0.1.0.tgz
+npm install --prefix ./orchestra-app ./orchestra-local-0.2.0.tgz
 ./orchestra-app/node_modules/.bin/orchestra
 ```
 
-在本机打开 http://127.0.0.1:4317 。请使用该 IP，服务校验 Host 和 Origin。可通过 PORT 调整端口。初次启动为演示，固定三步只展示调度，不产生费用。状态默认保存在 ~/.orchestra/state.json。每个项目指定独立的 ORCHESTRA_HOME，勿让多个服务同时写同一份状态。
+在本机打开 http://127.0.0.1:4317 。请使用该 IP，服务校验 Host 和 Origin。可通过 PORT 调整端口。初次启动为演示，按关键词展示调度，不产生费用。状态默认保存在 ~/.orchestra/state.json。每个项目指定独立的 ORCHESTRA_HOME，勿让多个服务同时写同一份状态。
 
 ## 真实模型与工作目录
 
-在启动进程的环境中安全设置密钥。界面只显示是否配置，不接收密钥。支持以下后端：
+Web 服务在启动进程的环境中读取密钥，网页只显示是否配置。支持以下后端：
 
 |服务|密钥|协议|
 |---|---|---|
@@ -55,8 +77,12 @@ ORCHESTRA_IMAGE 可换为预装项目工具和依赖并提供 sh 的可信镜像
 ```sh
 docker pull node:22-alpine
 npm test
+npm run eval
+npm run eval:live
+npm run export:demo
 # 可选，需 Python playwright 和 /usr/bin/chromium
 python tests/gui.py
+python tools/test-demo.py
 npm run build
 ```
 
