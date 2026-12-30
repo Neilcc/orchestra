@@ -1,11 +1,18 @@
 """Exercise the generated file on a disconnected browser, without a server."""
+import os
 from pathlib import Path
+from shutil import which
+
 from playwright.sync_api import sync_playwright, expect
 
 html = Path(__file__).resolve().parents[1] / "dist/orchestra-demo.html"
 url = "http://127.0.0.1/orchestra-demo.html"
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path="/usr/bin/chromium")
+    browser = pw.chromium.launch(
+        executable_path=os.getenv("CHROMIUM_PATH")
+        or which("chromium")
+        or which("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+    )
     page = browser.new_page(offline=True)
     errors, urls = [], []
     # The managed browser disallows file:// navigation. Supply this one file
@@ -35,7 +42,8 @@ with sync_playwright() as pw:
     expect(page.locator(".task").nth(1).locator("pre")).to_contain_text("主模型接管")
     click("置顶")
     click("从这里分叉")
-    page.wait_for_selector(".back")
+    back = page.get_by_role("button", name="↖ 返回")
+    back.wait_for()
     send("演示取消任务")
     page.click("#send")
     page.get_by_text("已停止", exact=False).first.wait_for(timeout=5000)
@@ -45,7 +53,7 @@ with sync_playwright() as pw:
     page.click("#send")
     page.get_by_text("已完成", exact=False).first.wait_for(timeout=5000)
     expect(page.locator("article > pre").last).to_contain_text("幂等边界")
-    page.locator(".back").first.click()
+    back.click()
     expect(page.locator("article")).not_to_contain_text("为什么这样分配模型？")
     page.click("#settings")
     expect(page.locator("#demo")).to_be_checked()

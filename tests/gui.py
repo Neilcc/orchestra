@@ -5,12 +5,18 @@ import subprocess
 import tempfile
 import time
 import urllib.request
+from shutil import which
+
 from playwright.sync_api import sync_playwright
 
 
 def verify(url):
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path="/usr/bin/chromium")
+        browser = pw.chromium.launch(
+            executable_path=os.getenv("CHROMIUM_PATH")
+            or which("chromium")
+            or which("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+        )
         page = browser.new_page(viewport={"width": 1280, "height": 800})
         errors = []
         page.on("pageerror", lambda e: errors.append(e))
@@ -27,7 +33,8 @@ def verify(url):
         click("置顶")
         click("取消置顶")
         click("从这里分叉")
-        page.wait_for_selector(".back")
+        back = page.get_by_role("button", name="↖ 返回")
+        back.wait_for()
         assert page.locator("details").count() == 3
         page.fill("textarea", "新任务")
         page.click("#send")
@@ -37,7 +44,7 @@ def verify(url):
         page.fill("textarea", "独立问题")
         page.click("#send")
         page.get_by_text("旁聊演示", exact=False).wait_for()
-        page.click(".back")
+        back.click()
         page.wait_for_selector(".user")
         assert "独立问题" not in page.locator("article").inner_text()
         page.click("#settings")

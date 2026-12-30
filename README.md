@@ -13,14 +13,22 @@
 
 ## macOS 客户端
 
-Electron 45.8.3，支持 macOS 13 及以上。Apple 芯片选 arm64，Intel 选 x64。解压 ZIP 将 Orchestra.app 拖到「应用程序」。当前为 ad-hoc 签名的开发构建，无 Apple Developer ID 签名或公证，Gatekeeper 可能阻止启动。发布包不需要另装 Node。macOS 自行构建可用以下命令，需 Node 22.19+、Python 3、系统签名和归档工具。
+下载 [Apple 芯片版](https://github.com/Neilcc/orchestra/releases/latest/download/Orchestra-mac-arm64.zip) 或 [Intel 版](https://github.com/Neilcc/orchestra/releases/latest/download/Orchestra-mac-x64.zip)。解压 ZIP，将 Orchestra.app 拖到「应用程序」。客户端基于 Electron 45.8.3，支持 macOS 13 及以上，无需另装 Node。当前为 ad-hoc 签名的开发构建，未经 Apple Developer ID 签名或公证，Gatekeeper 可能阻止启动。
+
+在 macOS 上自行构建需要 Node 22.19+、Python 3、系统签名和归档工具。
 
 ```sh
 npm ci --prefix packaging --ignore-scripts
 node packaging/build-mac.mjs arm64   # Intel 改为 x64，省略架构可生成两种包
+python3 packaging/verify-mac.py arm64
 ```
 
-生成物在 dist/，含 SHA-256 校验文件。客户端直接使用 Pi 和本地应用协议，不开放 HTTP 端口。通过「模型与预算」配置供应商、模型 ID 与 API 密钥。已保存密钥经 Electron safeStorage 加密，受 macOS 钥匙串保护。项目记录存放在 ~/Library/Application Support/Orchestra/，聊天记录本身为明文。桌面端的自定义网关沿用下文的环境变量设置。
+本机和 CI 共用 `verify-mac.py`。脚本校验 ZIP 的 SHA-256，解压到临时目录，检查签名、版本和架构，再启动应用验证任务分配、旁聊和渲染进程隔离。
+
+- 默认按原生架构验证。在 Apple 芯片上可用 `python3 packaging/verify-mac.py x64 --allow-rosetta` 补测 Intel 包，日志会标明 Rosetta。
+- 复测 [GitHub Releases](https://github.com/Neilcc/orchestra/releases) 上的安装包时，把 ZIP 和同名 `.sha256` 文件放在同一目录，用 `--dist` 指定该目录。安装包版本需与当前 `package.json` 一致。
+
+客户端直接使用 Pi 和本地应用协议，不开放 HTTP 端口。通过「模型与预算」配置供应商、模型 ID 与 API 密钥。已保存密钥经 Electron safeStorage 加密，受 macOS 钥匙串保护。项目记录存放在 ~/Library/Application Support/Orchestra/，聊天记录本身为明文。桌面端的自定义网关沿用下文的环境变量设置。
 
 按 ⌘O 打开可丢弃的项目副本。每次打开项目时都会先进入演示模式。真实终端操作需运行 Docker Desktop，并提前执行 `docker pull node:22-alpine`。请先阅读下方的读写范围和风险。
 
@@ -80,9 +88,10 @@ npm test
 npm run eval
 npm run eval:live
 npm run export:demo
-# 可选，需 Python playwright 和 /usr/bin/chromium
-python tests/gui.py
-python tools/test-demo.py
+# 可选，需 Python Playwright。可用 CHROMIUM_PATH 指定浏览器。
+# 默认依次尝试 PATH 中的 chromium、macOS 的 Google Chrome 和 Playwright 自带的 Chromium。
+python3 tests/gui.py
+python3 tools/test-demo.py
 npm run build
 ```
 
